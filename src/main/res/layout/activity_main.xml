@@ -124,14 +124,21 @@
             android:layout_height="wrap_content"
             android:max="365" />
 
-        <!-- Questrade (optional data source) -->
+        <!-- Questrade (optional data source), collapsible -->
         <TextView
-            android:layout_width="wrap_content"
+            android:id="@+id/tvQtHeader"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Questrade (optional)"
+            android:text="▸ Questrade (optional)"
             android:textSize="15sp"
             android:textStyle="bold" />
+        <LinearLayout
+            android:id="@+id/qtBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
         <TextView
             android:id="@+id/tvQtStatus"
             android:layout_width="wrap_content"
@@ -179,6 +186,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
                 android:text="Use Questrade data" />
+        </LinearLayout>
         </LinearLayout>
 
         <!-- Favourites & check a stock (collapsible) -->

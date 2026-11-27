@@ -63,6 +63,8 @@ public class MainActivity extends Activity {
     private TextView tvQtStatus;
     private EditText etQtToken;
     private Switch swQtUse;
+    private TextView tvQtHeader;
+    private LinearLayout qtBody;
 
     private Button btnFilterAll;
     private Button btnFilterCalls;
@@ -126,6 +128,8 @@ public class MainActivity extends Activity {
         tvQtStatus = findViewById(R.id.tvQtStatus);
         etQtToken = findViewById(R.id.etQtToken);
         swQtUse = findViewById(R.id.swQtUse);
+        tvQtHeader = findViewById(R.id.tvQtHeader);
+        qtBody = findViewById(R.id.qtBody);
 
         btnFilterAll = findViewById(R.id.btnFilterAll);
         btnFilterCalls = findViewById(R.id.btnFilterCalls);
@@ -319,8 +323,16 @@ public class MainActivity extends Activity {
         return days + " days out";
     }
 
-    /** Questrade connect section. */
+    /** Questrade connect section (collapsible, starts closed). */
     private void setupQuestrade() {
+        tvQtHeader.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                boolean open = qtBody.getVisibility() != View.VISIBLE;
+                qtBody.setVisibility(open ? View.VISIBLE : View.GONE);
+                refreshQtStatus();
+            }
+        });
         refreshQtStatus();
         swQtUse.setChecked(Prefs.questradeUse(this));
         swQtUse.setEnabled(QuestradeClient.isConnected());
@@ -388,13 +400,17 @@ public class MainActivity extends Activity {
     }
 
     private void refreshQtStatus() {
+        boolean open = qtBody.getVisibility() == View.VISIBLE;
+        String arrow = open ? "\u25BE " : "\u25B8 ";
         if (QuestradeClient.isConnected()) {
             swQtUse.setEnabled(true);
+            tvQtHeader.setText(arrow + "Questrade (optional) — Connected");
             tvQtStatus.setText(Prefs.questradeUse(this)
                     ? "Connected to Questrade — scans use your Questrade data."
                     : "Connected to Questrade — switch on to use its data.");
         } else {
             swQtUse.setEnabled(false);
+            tvQtHeader.setText(arrow + "Questrade (optional)");
             tvQtStatus.setText("Not connected — using Nasdaq / Yahoo data.");
         }
     }
@@ -666,13 +682,22 @@ public class MainActivity extends Activity {
             resultsContainer.addView(err);
             return;
         }
-        List<Scanner.StockResult> withOptions = new ArrayList<Scanner.StockResult>();
-        List<String> notes = new ArrayList<String>();
+        if (currentResult.stocks.isEmpty()) {
+            TextView none = new TextView(this);
+            none.setText("No options expiring in the chosen window at "
+                    + Scanner.priceLabel(currentResult.maxPrice) + " or less.");
+            none.setTextSize(14);
+            resultsContainer.addView(none);
+            return;
+        }
+        // Every scanned ticker gets a section, even with no options — the
+        // price chart still shows when it is expanded.
         int strikePct = Prefs.strikeRangePct(this);
         int minExp = Prefs.expiryMinDays(this);
         int maxExp = Prefs.expiryMaxDays(this);
         for (Scanner.StockResult sr : currentResult.stocks) {
             List<Suggestion> visible = visibleOptions(sr);
+            String emptyNote = null;
             if (visible.isEmpty()) {
                 if (!sr.options.isEmpty()) {
                     int expHidden = 0;
@@ -686,41 +711,27 @@ public class MainActivity extends Activity {
                         }
                     }
                     if (expHidden > 0 && strikeHidden == 0) {
-                        notes.add(sr.symbol + ": " + expHidden + " option"
-                                + (expHidden == 1 ? "" : "s")
-                                + " expire outside the chosen window");
+                        emptyNote = expHidden + " option" + (expHidden == 1 ? "" : "s")
+                                + " expire outside the chosen window";
                     } else if (strikeHidden > 0 && expHidden == 0) {
-                        notes.add(sr.symbol + ": " + sr.options.size()
+                        emptyNote = sr.options.size()
                                 + " option" + (sr.options.size() == 1 ? "" : "s")
-                                + " outside the ±" + strikePct + "% strike range");
+                                + " outside the ±" + strikePct + "% strike range";
                     } else {
-                        notes.add(sr.symbol + ": " + sr.options.size()
+                        emptyNote = sr.options.size()
                                 + " option" + (sr.options.size() == 1 ? "" : "s")
-                                + " hidden by the current filters");
+                                + " hidden by the current filters";
                     }
                 } else if (sr.note != null) {
-                    notes.add(sr.note);
+                    emptyNote = sr.note;
                 }
-            } else {
-                withOptions.add(sr);
             }
-        }
-        if (withOptions.isEmpty() && notes.isEmpty()) {
-            TextView none = new TextView(this);
-            none.setText("No options expiring in the chosen window at "
-                    + Scanner.priceLabel(currentResult.maxPrice) + " or less.");
-            none.setTextSize(14);
-            resultsContainer.addView(none);
-        }
-        for (Scanner.StockResult sr : withOptions) {
-            addStockSection(sr, visibleOptions(sr));
-        }
-        if (!notes.isEmpty()) {
-            addNotesSection(notes);
+            addStockSection(sr, visible, emptyNote);
         }
     }
 
-    private void addStockSection(final Scanner.StockResult sr, List<Suggestion> opts) {
+    private void addStockSection(final Scanner.StockResult sr, List<Suggestion> opts,
+                                 String emptyNote) {
         final String key = sr.symbol;
         final boolean open = key.equals(expandedSymbol);
 
@@ -746,7 +757,16 @@ public class MainActivity extends Activity {
             LinearLayout body = new LinearLayout(this);
             body.setOrientation(LinearLayout.VERTICAL);
             addChartBlock(body, sr);
-            body.addView(buildOptionsTable(opts));
+            if (opts.isEmpty()) {
+                TextView note = new TextView(this);
+                note.setTextSize(13);
+                note.setTextColor(GREY);
+                note.setText(emptyNote != null ? emptyNote
+                        : "No options at this price in the chosen window.");
+                body.addView(note);
+            } else {
+                body.addView(buildOptionsTable(opts));
+            }
             section.addView(body);
         }
         resultsContainer.addView(section);
@@ -811,41 +831,8 @@ public class MainActivity extends Activity {
         sb.append(" ").append(Scanner.arrow(sr.directionPct)).append(" ")
                 .append(String.format(Locale.US, "%+.2f%%", sr.directionPct))
                 .append(" (").append(sr.directionLabel).append(")");
-        sb.append(" · ").append(count);
+        if (count > 0) sb.append(" · ").append(count);
         return sb.toString();
-    }
-
-    private void addNotesSection(List<String> notes) {
-        final String key = "notes";
-        final boolean open = key.equals(expandedSymbol);
-        LinearLayout section = new LinearLayout(this);
-        section.setOrientation(LinearLayout.VERTICAL);
-        section.setPadding(0, 6, 0, 6);
-        final TextView header = new TextView(this);
-        header.setTextSize(15);
-        header.setTypeface(null, Typeface.BOLD);
-        header.setText((open ? "\u25BE " : "\u25B8 ")
-                + "No options at this price (" + notes.size() + ")");
-        header.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                expandedSymbol = open ? null : key;
-                renderResults();
-            }
-        });
-        section.addView(header);
-        if (open) {
-            LinearLayout body = new LinearLayout(this);
-            body.setOrientation(LinearLayout.VERTICAL);
-            for (String n : notes) {
-                TextView row = new TextView(this);
-                row.setTextSize(13);
-                row.setText("· " + n);
-                body.addView(row);
-            }
-            section.addView(body);
-        }
-        resultsContainer.addView(section);
     }
 
     // ---------------- price chart ----------------
