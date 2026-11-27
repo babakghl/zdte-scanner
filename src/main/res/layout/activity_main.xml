@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="0DTE Scanner"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Top largest + top most active stocks. Finds cheap options expiring within your chosen window, with the pre-market direction."
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/btnScan"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/scan_now" />
+
+        <Switch
+            android:id="@+id/swDaily"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/daily_scan" />
+
+        <!-- Max price slider -->
+        <TextView
+            android:id="@+id/tvPriceValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Max option price: $0.05"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+        <SeekBar
+            android:id="@+id/sbPrice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="199" />
+
+        <!-- Top N sliders -->
+        <TextView
+            android:id="@+id/tvLargestValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Top largest stocks: 10"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+        <SeekBar
+            android:id="@+id/sbLargest"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="19" />
+
+        <TextView
+            android:id="@+id/tvActiveValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Top most active stocks: 10"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+        <SeekBar
+            android:id="@+id/sbActive"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="19" />
+
+        <!-- Strike range filter -->
+        <TextView
+            android:id="@+id/tvStrikeValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Strike range: ±100% of price (all)"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+        <SeekBar
+            android:id="@+id/sbStrike"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="99" />
+
+        <!-- Expiry range: two sliders, earliest and latest expiry to scan -->
+        <TextView
+            android:id="@+id/tvExpiryMinValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Earliest expiry: today (0 days)"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+        <SeekBar
+            android:id="@+id/sbExpiryMin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="365" />
+        <TextView
+            android:id="@+id/tvExpiryMaxValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Latest expiry: today only (0 days)"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+        <SeekBar
+            android:id="@+id/sbExpiryMax"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="365" />
+
+        <!-- Questrade (optional data source) -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Questrade (optional)"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/tvQtStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Not connected — using Nasdaq / Yahoo data."
+            android:textSize="13sp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Get a refresh token: Questrade App Hub → API Centre → Register a personal app → Generate new token. Paste it below — it stays on this phone and is only ever sent to Questrade."
+            android:textSize="13sp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+            <EditText
+                android:id="@+id/etQtToken"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="Paste refresh token"
+                android:inputType="textPassword"
+                android:maxLines="1" />
+            <Button
+                android:id="@+id/btnQtConnect"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Connect" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+            <Button
+                android:id="@+id/btnQtDisconnect"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Disconnect" />
+            <Switch
+                android:id="@+id/swQtUse"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:text="Use Questrade data" />
+        </LinearLayout>
+
+        <!-- Favourites & check a stock (collapsible) -->
+        <TextView
+            android:id="@+id/tvFavCheckHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="▸ ★ Favourites &amp; check a stock"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+        <LinearLayout
+            android:id="@+id/favCheckBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <!-- Check a specific stock -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Check a specific stock"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal">
+                <EditText
+                    android:id="@+id/etCheck"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:hint="Ticker, e.g. AMD"
+                    android:inputType="textCapCharacters"
+                    android:maxLines="1" />
+                <Button
+                    android:id="@+id/btnCheck"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Check" />
+            </LinearLayout>
+
+            <!-- Favourites -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="My favourite stocks"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Favourites are included in every scan."
+                android:textSize="13sp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal">
+                <EditText
+                    android:id="@+id/etFav"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:hint="Add a ticker"
+                    android:inputType="textCapCharacters"
+                    android:maxLines="1" />
+                <Button
+                    android:id="@+id/btnFavAdd"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Add" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/favContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal" />
+        </LinearLayout>
+
+        <!-- Filter -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
+            <Button
+                android:id="@+id/btnFilterAll"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="All" />
+            <Button
+                android:id="@+id/btnFilterCalls"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Calls" />
+            <Button
+                android:id="@+id/btnFilterPuts"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Puts" />
+        </LinearLayout>
+
+        <!-- Sort -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:paddingEnd="8dp"
+                android:text="Sort:"
+                android:textSize="14sp" />
+            <Button
+                android:id="@+id/btnSortStrike"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Strike" />
+            <Button
+                android:id="@+id/btnSortAsk"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Ask" />
+            <Button
+                android:id="@+id/btnSortVol"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Vol" />
+            <Button
+                android:id="@+id/btnSortOi"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="OI" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Not scanned yet."
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:id="@+id/resultsContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/disclaimer"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>

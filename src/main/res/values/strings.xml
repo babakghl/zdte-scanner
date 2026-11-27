@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">0DTE Scanner</string>
+    <string name="scan_now">Scan now</string>
+    <string name="daily_scan">Daily scan at 8:00 AM ET (pre-market)</string>
+    <string name="disclaimer">0DTE options worth under $0.05 are far out-of-the-money lottery tickets. They can expire worthless the same day. Data is delayed ~15 min and comes from free public sources (Nasdaq / Yahoo Finance) — it can be wrong or briefly unavailable. This is not financial advice.</string>
+</resources>
